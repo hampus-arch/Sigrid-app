@@ -999,7 +999,19 @@
       '<div class="sigrid-results-note">Illustrative — based on clinical evaluation data</div>' +
     '</div>';
 
+  var cardsShown = { reviews: 0, results: 0 };
+  var MESSAGE_COUNT = 0;
+  var REVIEWS_INTERVAL = 10; // show reviews at most once every 10 messages
+
   function addCard(type) {
+    if (type === 'reviews') {
+      if (cardsShown.reviews >= 1 && MESSAGE_COUNT - cardsShown.reviewsLastAt < REVIEWS_INTERVAL) return;
+      cardsShown.reviews++;
+      cardsShown.reviewsLastAt = MESSAGE_COUNT;
+    }
+    if (type === 'results' && cardsShown.results >= 1) return;
+    if (type === 'results') cardsShown.results++;
+
     var wrapper = document.createElement('div');
     wrapper.className = 'sigrid-msg-group assistant';
     wrapper.style.animation = 'sigrid-card-in 0.4s ease forwards';
@@ -1104,6 +1116,7 @@
       if (res.ok) {
         var data = await res.json();
         var raw = (data.response || 'No response received.').trim();
+        MESSAGE_COUNT++;
 
         // Split on || into multiple bubbles
         var parts = raw.split('||').map(function(p) { return p.trim(); }).filter(function(p) { return p.length > 0; });
